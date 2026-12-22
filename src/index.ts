@@ -102,6 +102,7 @@ summary{cursor:pointer}details{margin-top:16px}pre{white-space:pre-wrap;font-siz
   const error = el('[role=alert]')
   type Record = ProfileRecord
   let current: Record | undefined
+  let contractOnly = false
   let revision = 0
   const reset = () => {
     revision++
@@ -142,14 +143,15 @@ summary{cursor:pointer}details{margin-top:16px}pre{white-space:pre-wrap;font-siz
     if (!current) return
     const selected = current.selected
     avatar.initials = name.value.trim() || current.handle
-    el('#who').textContent = name.value.trim() || '@' + current.handle
+    el('#who').textContent = name.value.trim() || (contractOnly ? 'Wallet profile' : '@' + current.handle)
     el('#hint').textContent = selected
       ? publish.checked ? 'Anyone with the link can see your name and photo. Previous versions stay in chain history.'
         : selected.published ? 'Withdrawing hides your public profile. Your saved name and photo stay on your chain.'
         : 'Turn this on when you’re ready to publish. Nothing is shared until you confirm.'
       : identity.value ? 'This controls the directory link only. The linked chain manages its own public access.'
       : 'Anyone can read published fields. Turning this off hides them from the directory.'
-    if (selected && selected.published !== publish.checked)
+    if (contractOnly) el('#badge').textContent = 'On chain'
+    else if (selected && selected.published !== publish.checked)
       el('#badge').textContent = publish.checked ? 'Ready to publish' : 'Still public'
     else el('#badge').textContent = !el('#share').hidden ? 'Published' : selected?.published ? 'Public on chain' : 'Unlisted'
     save.textContent = !selected ? 'Save profile' : !publish.checked && selected.published ? 'Withdraw profile'
@@ -162,14 +164,15 @@ summary{cursor:pointer}details{margin-top:16px}pre{white-space:pre-wrap;font-siz
     const fields = selected?.display ? profileFields(selected.display) : root
     current = row
     start.hidden = true
-    body.hidden = el('#switch').hidden = false
+    body.hidden = false
+    el('#switch').hidden = contractOnly
     handle.value = row.handle
     identity.value = typeof root.identityChainId === 'string' ? root.identityChainId : ''
     identity.readOnly = !row.canEdit
     publish.checked = selected ? selected.published : root.publishDisplay === true
     avatar.toggleAttribute('readonly', !row.canEdit)
     publish.disabled = name.readOnly = avatar.inert = !row.canEdit
-    const listed = root.publishDisplay === true && (!selected || (selected.id === identity.value && selected.published))
+    const listed = !contractOnly && root.publishDisplay === true && (!selected || (selected.id === identity.value && selected.published))
     el('#share').hidden = !listed
     link.href = row.service === 'https://cloud.mychain.dev'
       ? 'https://mychain.dev/u/' + row.handle : row.service + '/u/' + row.handle + '/profile.json'
@@ -177,15 +180,16 @@ summary{cursor:pointer}details{margin-top:16px}pre{white-space:pre-wrap;font-siz
     badge.classList.toggle('live', listed)
     name.value = typeof fields.name === 'string' ? fields.name : ''
     avatar.value = typeof fields.avatar === 'string' ? fields.avatar : ''
-    el('#source').textContent = '@' + row.handle + ' · ' + (selected ? selected.alias || selected.id : 'Directory')
+    el('#source').textContent = contractOnly ? 'Profile · ' + row.entity : '@' + row.handle + ' · ' + (selected ? selected.alias || selected.id : 'Directory')
     el('#connection').textContent = row.service + ' · ' + (selected?.id ?? row.root) + ' · Signed as ' + row.signer
     const notice = el('#notice')
-    notice.hidden = row.canEdit && (!!selected || !identity.value)
-    notice.textContent = !row.canEdit ? 'Only the identity owner can edit this profile.'
+    notice.hidden = row.canEdit && (contractOnly || !!selected || !identity.value)
+    notice.textContent = contractOnly ? 'Read only. Editing needs wallet approval and a key in the controlling group.'
+      : !row.canEdit ? 'Only the identity owner can edit this profile.'
       : 'Your public profile comes from a linked chain. Open My profile on that chain to edit it.'
     el('#buttons').hidden = !row.canEdit
     el('#rules').textContent = (row.admin ? 'Root admin · 1–32' : 'Owner · 3–32') + ' lowercase letters, digits or hyphens. Dots may separate words.'
-    advanced.hidden = !!selected
+    advanced.hidden = contractOnly || !!selected
     advanced.open = row.admin && !row.canEdit
     update()
   }
@@ -213,6 +217,8 @@ summary{cursor:pointer}details{margin-top:16px}pre{white-space:pre-wrap;font-siz
         if (id === 'alias' && !chain.value.trim()) throw Error('Enter the hosted chain ID.')
         const change = id === 'alias'
           ? { kind: 'rename' as const, name: alias.value, chainId: chain.value.trim() }
+          : contractOnly
+            ? { kind: 'metadata' as const, name: name.value, avatar: avatar.value }
           : row.selected
             ? { kind: 'publish' as const, name: name.value, avatar: withdraw ? '' : avatar.value, chainId: row.selected.id,
               previousDisplay: row.selected.display, previousPublished: row.selected.published, publishDisplay: publish.checked }
@@ -221,9 +227,14 @@ summary{cursor:pointer}details{margin-top:16px}pre{white-space:pre-wrap;font-siz
       }, id === 'alias' ? 'Directory updated' : withdraw ? 'Profile withdrawn' : row.selected ? 'Profile published' : 'Profile saved')
     }
   }
-  return (username = '') => {
+  const intro = el('#intro p').textContent
+  return (username = '', mode: 'directory' | 'contract' = 'directory') => {
     reset()
-    handle.value = username
+    contractOnly = mode === 'contract'
+    handle.value = contractOnly ? '' : username
+    el('#lookup').hidden = el('#visibility').hidden = contractOnly
+    el('#intro p').textContent = contractOnly ? 'Open the profile approved by your wallet.' : intro
+    if (contractOnly) void run(() => client.open(null))
   }
 }
 

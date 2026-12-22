@@ -13,3 +13,13 @@ The host supplies open(null) for the current identity, open(username) for a dire
 In the MyChain checkout run `make app-dev APP=profile` then `make mychain-app APP=profile` for the live Nano integration. The platform owns the wallet adapter and the Profile contract SDK. This project ships only the editor. The package is marked private to prevent accidental npm publication.
 
 The host offers wallet and chain selection on entry and in its footer. To prefill a service, pass `CHAIN_URL=http://127.0.0.1:1234/c/root` to the launcher. Use `WALLET_URL` for a different signing wallet. Both are public URLs. Keep seeds and credentials out of links.
+
+### Existing wallet contract
+
+Call the function returned by `mountProfile(root, client)` with
+`reset('', 'contract')` after the host has approved an existing Profile.
+This reads through `client.open(null)`. Supply the contract address as
+`entity`, an empty handle and the current signer and chain. Saving sends
+only name and avatar with the original metadata for conflict detection.
+The host enforces access. Calling `reset()` invalidates pending results
+and restores directory mode.
