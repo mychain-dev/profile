@@ -1,8 +1,6 @@
-.PHONY: install dev build test ready bump-patch bump-minor bump-major
+.PHONY: install build test ready bump-patch bump-minor bump-major
 install:
 	bun install --frozen-lockfile
-dev:
-	bun run dev
 build:
 	bun run build
 test:

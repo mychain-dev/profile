@@ -8,7 +8,7 @@ export type Edit = {
   change:
     | { kind: 'rename'; name: string; chainId: string }
     | { kind: 'publish'; name: string; avatar: string; chainId: string; previousDisplay: string; previousPublished: boolean; publishDisplay: boolean }
-    | { kind: 'metadata'; name: string; avatar: string; identityChainId: string; publishDisplay: boolean }
+    | { kind: 'metadata'; name: string; avatar: string; identityChainId?: string; publishDisplay?: boolean }
 }
 export type ProfileClient = {
   open(request: null | string | Edit): Promise<ProfileRecord>

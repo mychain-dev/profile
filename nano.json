@@ -1,0 +1,37 @@
+{
+  "app": {
+    "pods": {
+      "profile": {
+        "implementation": "mychain/profile",
+        "eager": false
+      }
+    },
+    "runtimes": {
+      "main": {
+        "pods": [
+          "profile"
+        ],
+        "subscriptions": []
+      }
+    },
+    "modules": {
+      "mychain": "./profile.js"
+    }
+  },
+  "outline": {
+    "roots": [
+      "workspace"
+    ],
+    "pages": {
+      "workspace": {
+        "title": "Profile",
+        "slots": {
+          "main": {
+            "kind": "pod",
+            "pod": "mychain/profile@main/profile"
+          }
+        }
+      }
+    }
+  }
+}

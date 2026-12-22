@@ -4,13 +4,26 @@
   "private": true,
   "repository": "https://github.com/mychain-dev/profile",
   "type": "module",
-  "files": ["dist"],
-  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
-  "scripts": {
-    "dev": "bun --hot serve.ts",
-    "build": "bun build src/index.ts --target browser --outdir dist && tsc -p tsconfig.json",
-    "test": "bun test test",
-    "check": "bun run test && bun run build"
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
   },
-  "devDependencies": { "typescript": "5.9.3" }
+  "scripts": {
+    "dev": "nano-app nano.json --out .nano --build \"bun run build:dev\"",
+    "build": "bun build src/index.ts --target browser --outdir dist && tsc -p tsconfig.json && tsc -p tsconfig.nano.json",
+    "test": "bun test test",
+    "check": "bun run test && bun run build",
+    "build:dev": "bun build src/nano/profile.ts --target browser --external @pritzlaff/nano-core --external typebox --outdir .nano"
+  },
+  "devDependencies": {
+    "@pritzlaff/nano-app": "0.7.2",
+    "@pritzlaff/nano-core": "0.7.2",
+    "typebox": "1.4.9",
+    "typescript": "5.9.3"
+  }
 }
