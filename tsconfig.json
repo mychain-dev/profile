@@ -1,0 +1,7 @@
+{
+  "compilerOptions": {
+    "strict": true, "module": "ESNext", "target": "ES2023", "moduleResolution": "bundler",
+    "declaration": true, "emitDeclarationOnly": true, "outDir": "dist"
+  },
+  "include": ["src"]
+}

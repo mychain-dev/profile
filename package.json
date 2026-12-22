@@ -1,0 +1,16 @@
+{
+  "name": "@mychain/profile-view",
+  "version": "0.1.0",
+  "private": true,
+  "repository": "https://github.com/mychain-dev/profile",
+  "type": "module",
+  "files": ["dist"],
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "scripts": {
+    "dev": "bun --hot serve.ts",
+    "build": "bun build src/index.ts --target browser --outdir dist && tsc -p tsconfig.json",
+    "test": "bun test test",
+    "check": "bun run test && bun run build"
+  },
+  "devDependencies": { "typescript": "5.9.3" }
+}
